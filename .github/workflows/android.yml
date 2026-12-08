@@ -30,7 +30,7 @@ jobs:
         with:
           channel: stable
 
-      - name: Create Android project
+      - name: flutter create --platforms=android notes_background_changer
         working-directory: ${{ env.APP_DIR }}
         run: flutter create --platforms=android .
 
