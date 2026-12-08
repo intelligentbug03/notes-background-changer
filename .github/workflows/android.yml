@@ -2,49 +2,49 @@
 name: Build Android APK
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
-  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract app source
+      - name: Extract source
         run: |
           mkdir app
           unzip -q "$(find . -maxdepth 1 -name '*.zip' -print -quit)" -d app
 
-      - name: Set up Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Flutter
+      - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
 
       - name: Create Android project
-        working-directory: app
+        working-directory: ${{ env.APP_DIR }}
         run: flutter create --platforms=android .
 
-      - name: Install dependencies
-        working-directory: app
+      - name: Get dependencies
+        working-directory: ${{ env.APP_DIR }}
         run: flutter pub get
 
       - name: Build APK
-        working-directory: app
+        working-directory: ${{ env.APP_DIR }}
         run: flutter build apk --release
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Notes-Paper-Studio-APK
+          name: Notes-Paper-Studio
           path: app/build/app/outputs/flutter-apk/app-release.apk
           
